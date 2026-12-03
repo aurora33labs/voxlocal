@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0A13">
+  <meta name="robots" content="noindex">
+  <title>404 · VoxLocal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/SpaceGrotesk-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .nf { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; padding-bottom: clamp(16px, 4vh, 40px); }
+    .nf-top .brand-text { display: grid !important; } /* la firma vive aquí, también en móvil */
+    .nf-top { display: flex; align-items: center; justify-content: space-between; padding: 16px clamp(16px, 3vw, 32px); }
+    .nf-main { display: grid; grid-template-columns: minmax(0, 1120px); justify-content: center; align-items: center; padding: 0 clamp(16px, 4vw, 48px); }
+    .nf-stage {
+      position: relative; isolation: isolate; overflow: hidden; width: 100%;
+      min-height: min(640px, calc(100svh - 200px));
+      display: grid; align-content: end; justify-items: center; text-align: center; gap: 14px;
+      padding: clamp(24px, 5vw, 56px); border-radius: 28px; border: 1px solid var(--rule); background: var(--n0);
+    }
+    .nf-stage .aurora { position: absolute; inset: 0; z-index: 0; }
+    .nf-stage > :not(canvas) { position: relative; z-index: 1; text-shadow: 0 1px 20px rgba(11, 10, 19, .9); }
+    .nf-code {
+      font-family: var(--display); font-weight: 600; letter-spacing: -.06em; line-height: .8;
+      font-size: clamp(7rem, 24vw, 17rem); margin: 0;
+    }
+    .nf-title { font-family: var(--display); font-weight: 500; font-size: clamp(1.5rem, 3vw, 2.4rem); letter-spacing: -.03em; margin: 0; max-width: 22ch; text-wrap: balance; }
+    .nf-text { margin: 0; color: var(--ink-2); max-width: 46ch; font-weight: 300; }
+    .nf-path { font-size: 12px; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nf-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="vl-logo" viewBox="0 0 40 40" stroke="none">
+      <rect width="40" height="40" rx="10" fill="#5B2EF5"/><g fill="#F1F0F7" class="vl-bars"><rect x="5.5" y="8" width="3.4" height="18" rx="1.7"/><rect x="11.9" y="13" width="3.4" height="13" rx="1.7"/><rect x="18.3" y="19" width="3.4" height="7" rx="1.7"/><rect x="24.7" y="13" width="3.4" height="13" rx="1.7"/><rect x="31.1" y="8" width="3.4" height="18" rx="1.7"/></g><circle cx="20" cy="13.2" r="1.9" fill="#A28FFF"/><path d="M4.5 28.8Q20 26.6 35.5 28.8" fill="none" stroke="#F1F0F7" stroke-width="1.4" stroke-linecap="round"/><g fill="#A28FFF" opacity=".75"><rect x="5.5" y="31" width="3.4" height="5" rx="1.7"/><rect x="11.9" y="31" width="3.4" height="3.6" rx="1.7"/><rect x="18.3" y="31" width="3.4" height="2.4" rx="1.2"/><rect x="24.7" y="31" width="3.4" height="3.6" rx="1.7"/><rect x="31.1" y="31" width="3.4" height="5" rx="1.7"/></g>
+    </symbol>
+  </svg>
+
+  <div class="nf">
+    <header class="nf-top">
+      <a class="brand" href="/" aria-label="VoxLocal by aurora33">
+        <svg class="logo" aria-hidden="true"><use href="#vl-logo"/></svg>
+        <span class="brand-text"><span class="brand-name">VoxLocal</span><span class="brand-by mono">by aurora33</span></span>
+      </a>
+      <div class="lang-switch mono" role="group" aria-label="Interface language" data-i18n-aria="uiLanguage">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </header>
+
+    <main class="nf-main">
+      <section class="nf-stage" aria-labelledby="nf-title">
+        <canvas id="aurora" class="aurora" aria-hidden="true"></canvas>
+        <p class="nf-code reveal" aria-hidden="true">404</p>
+        <h1 id="nf-title" class="nf-title" data-i18n="nfTitle">This page drifted out of range.</h1>
+        <p class="nf-text" data-i18n="nfText">The address doesn’t exist on this VoxLocal. Your transcripts are safe — they live on your computer.</p>
+        <code id="nf-path" class="nf-path mono"></code>
+        <div class="nf-actions">
+          <a class="cta" href="/"><span data-i18n="nfHome">Back to VoxLocal</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { installTextures } from "/js/texture.js";
+    import { mountAurora } from "/js/aurora.js";
+    import { applyI18n, setLang } from "/js/i18n.js";
+    installTextures();
+    const fx = mountAurora(document.getElementById("aurora"));
+    fx.setEnergy(1.15);
+    applyI18n();
+    document.title = "404 · VoxLocal";
+    document.getElementById("nf-path").textContent = location.pathname;
+    document.querySelectorAll(".lang-switch [data-lang]").forEach((b) =>
+      b.addEventListener("click", () => { setLang(b.dataset.lang); document.title = "404 · VoxLocal"; }));
+    const stage = document.querySelector(".nf-stage");
+    stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); fx.setPointer((e.clientX - r.left) / r.width); });
+    stage.addEventListener("pointerleave", () => fx.setPointer(null));
+  </script>
+</body>
+</html>

@@ -319,6 +319,13 @@ def _save_live(session: LiveSession) -> dict | None:
     return _public(result)
 
 
+@app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
+def api_not_found(rest: str):
+    """Rutas de API desconocidas: JSON, no la página 404 de la interfaz."""
+    raise HTTPException(404, "Ruta de API no encontrada")
+
+
+# html=True: sirve index.html en "/" y web/404.html (con marca) para cualquier ruta inexistente
 app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")
 
 

@@ -88,3 +88,10 @@ def test_blocks_cross_origin_websocket(client):
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect("ws://localhost:8765/api/live", headers={"origin": "https://evil.example"}) as ws:
             ws.receive_text()
+
+
+def test_branded_404_and_json_api_404(client):
+    page = client.get("/no/such/page")
+    assert page.status_code == 404 and "VoxLocal" in page.text and "aurora33" in page.text
+    api = client.get("/api/does-not-exist")
+    assert api.status_code == 404 and api.headers["content-type"].startswith("application/json")
