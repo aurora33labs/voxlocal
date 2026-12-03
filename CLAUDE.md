@@ -4,7 +4,7 @@ Transcripción local (Whisper) de video y audio en español e inglés, con resul
 
 ## Si te piden instalarlo o "dejarlo corriendo"
 
-Sigue [INSTALL.md](INSTALL.md) paso a paso. Resumen: `uv sync --no-dev` → `uv run voxlocal setup` → `uv run voxlocal doctor --json` (debe dar `"ok": true`) → `uv run voxlocal install-launcher` → `uv run voxlocal serve --open`. No instales Python ni ffmpeg a mano: uv y `imageio-ffmpeg` los cubren.
+Sigue [INSTALL.md](INSTALL.md) paso a paso. Resumen: `uv sync --no-dev` → `uv run voxlocal setup` → `uv run voxlocal doctor --json` (debe dar `"ok": true`) → `uv run voxlocal install-launcher` → abrir la app con ese acceso directo (no con `voxlocal serve` en tu sesión: se apagaría al terminar). No instales Python ni ffmpeg a mano: uv y `imageio-ffmpeg` los cubren.
 
 ## Comandos de desarrollo
 

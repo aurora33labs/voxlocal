@@ -86,12 +86,19 @@ Todas las líneas deben tener ✓. Si alguna tiene ✗, el detalle indica qué h
 
 ```bash
 uv run voxlocal install-launcher   # crea VoxLocal.command / VoxLocal.bat / voxlocal.desktop en el Escritorio
-uv run voxlocal serve --open       # abre http://localhost:8765
 ```
 
-Deja la terminal abierta mientras se use la app (cerrarla apaga el servidor). A partir de ahora el usuario solo necesita **doble clic en VoxLocal** en su Escritorio.
+Después **abre la app con ese acceso directo**, no con `voxlocal serve` desde tu propia sesión:
 
-Verifica: `curl -s http://localhost:8765/api/status` devuelve `"state": "ready"` tras unos segundos.
+> **Nota para el agente:** si ejecutas `voxlocal serve` dentro de tu sesión, la app se apaga cuando la sesión termina. El acceso directo la arranca en una ventana de terminal propia, que sigue viva cuando terminas, y abre el navegador.
+
+| Sistema | Comando para abrirla |
+|---|---|
+| macOS | `open ~/Desktop/VoxLocal.command` (usa la ruta exacta que imprimió `install-launcher`) |
+| Windows | `start "" "<ruta impresa por install-launcher>\VoxLocal.bat"` |
+| Linux | `gtk-launch voxlocal` o, si no existe, `nohup uv run voxlocal serve --open >/dev/null 2>&1 &` desde la carpeta del proyecto |
+
+Verifica: `curl -s http://localhost:8765/api/status` devuelve `"state": "ready"` tras unos segundos. Dile al usuario que deje abierta esa ventana de terminal mientras use la app (cerrarla apaga el servidor) y que la próxima vez solo tiene que hacer **doble clic en VoxLocal** en su Escritorio.
 
 ---
 
