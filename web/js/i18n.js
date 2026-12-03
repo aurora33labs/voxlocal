@@ -1,17 +1,32 @@
 const STRINGS = {
   es: {
+    docTitle: "VoxLocal · Transcribe video y audio en local", uiLanguage: "Idioma de la interfaz", spokenIn: "Idioma del audio",
+    nfTitle: "Esta página se salió del espectro.",
+    nfText: "Esa dirección no existe en este VoxLocal. Tus transcripciones están a salvo: viven en tu computadora.",
+    nfHome: "Volver a VoxLocal",
+    newLong: "Nueva transcripción", newShort: "Nueva", filterHistory: "Filtrar historial",
+    collapse: "Contraer barra lateral", expand: "Expandir barra lateral",
+    skip: "Saltar al contenido", privateShort: "Procesado en este equipo",
+    eyebrow: "Transcripción local", heroTitle: "Del video al texto, sin salir de tu máquina.",
+    heroLede: "Empieza a sonar al instante y la transcripción se escribe mientras la escuchas.",
+    choose: "Elegir archivo", autoShort: "Auto", exportShort: "Exportar",
+    fact1t: "Privado", fact1: "Nada sale de tu computadora.",
+    fact2t: "En streaming", fact2: "El primer texto llega en un segundo.",
+    fact3t: "Listo para editar", fact3: "SRT, VTT, TXT, Markdown y JSON.",
+    liveEyebrow: "Dictado", liveTitle: "Habla. El texto aparece mientras lo dices.",
+    kindVideo: "Video", kindAudio: "Audio",
     modeFile: "Archivo", modeLive: "En vivo", history: "Historial", new: "+ Nuevo",
     historyEmpty: "Tus transcripciones aparecerán aquí.",
-    dropTitle: "Arrastra un video o audio aquí",
+    dropTitle: "Suelta un video o audio",
     dropSub: "o haz clic para elegir · MP4, MOV, MKV, WebM, MP3, M4A, WAV, notas de WhatsApp…",
     private: "100% local · nada sale de tu computadora",
     language: "Idioma", auto: "Detectar automáticamente", wordTs: "Resaltar palabra por palabra",
     copy: "Copiar", copied: "Copiado", export: "Exportar ▾", delete: "Eliminar", confirmDelete: "¿Eliminar? Clic otra vez",
     deleted: "Eliminado", cancel: "Cancelar", cancelled: "Cancelado",
     attach: "Vincula el archivo original para reproducirlo junto al texto",
-    search: "Buscar en la transcripción", follow: "Seguir reproducción",
+    search: "Buscar en la transcripción", follow: "Seguir",
     micStart: "Empezar a dictar", micStop: "Detener",
-    liveHint: "El texto aparece mientras hablas. Una pausa larga empieza un párrafo nuevo; puedes editar el texto.",
+    liveHint: "Una pausa larga empieza un párrafo nuevo. Puedes editar el texto.",
     clear: "Limpiar", openSaved: "Ver en historial", liveSaved: "Dictado guardado en el historial",
     liveEmpty: "Pulsa «Empezar a dictar» y habla con normalidad…",
     listening: "Escuchando…", connecting: "Conectando…", micDenied: "No se pudo usar el micrófono",
@@ -26,18 +41,33 @@ const STRINGS = {
     matches: "resultados", inProgress: "en proceso", dictation: "Dictado",
   },
   en: {
+    docTitle: "VoxLocal · Local video & audio transcription", uiLanguage: "Interface language", spokenIn: "Spoken in",
+    nfTitle: "This page drifted out of range.",
+    nfText: "The address doesn’t exist on this VoxLocal. Your transcripts are safe — they live on your computer.",
+    nfHome: "Back to VoxLocal",
+    newLong: "New transcription", newShort: "New", filterHistory: "Filter history",
+    collapse: "Collapse sidebar", expand: "Expand sidebar",
+    skip: "Skip to content", privateShort: "Processed on this device",
+    eyebrow: "Local transcription", heroTitle: "From video to text, without leaving your machine.",
+    heroLede: "It starts playing instantly and the transcript writes itself while you listen.",
+    choose: "Choose file", autoShort: "Auto", exportShort: "Export",
+    fact1t: "Private", fact1: "Nothing leaves your computer.",
+    fact2t: "Streaming", fact2: "The first words arrive within a second.",
+    fact3t: "Ready to edit", fact3: "SRT, VTT, TXT, Markdown and JSON.",
+    liveEyebrow: "Dictation", liveTitle: "Speak. The text appears as you say it.",
+    kindVideo: "Video", kindAudio: "Audio",
     modeFile: "File", modeLive: "Live", history: "History", new: "+ New",
     historyEmpty: "Your transcripts will show up here.",
-    dropTitle: "Drop a video or audio file here",
+    dropTitle: "Drop a video or audio file",
     dropSub: "or click to choose · MP4, MOV, MKV, WebM, MP3, M4A, WAV, WhatsApp voice notes…",
     private: "100% local · nothing leaves your computer",
-    language: "Language", auto: "Detect automatically", wordTs: "Highlight word by word",
+    language: "Language", auto: "Detect automatically", wordTs: "Word-by-word highlight",
     copy: "Copy", copied: "Copied", export: "Export ▾", delete: "Delete", confirmDelete: "Delete? Click again",
     deleted: "Deleted", cancel: "Cancel", cancelled: "Cancelled",
     attach: "Attach the original file to play it alongside the text",
-    search: "Search the transcript", follow: "Follow playback",
+    search: "Search the transcript", follow: "Follow",
     micStart: "Start dictating", micStop: "Stop",
-    liveHint: "Text appears as you speak. A long pause starts a new paragraph; you can edit the text.",
+    liveHint: "A long pause starts a new paragraph. You can edit the text.",
     clear: "Clear", openSaved: "Open in history", liveSaved: "Dictation saved to history",
     liveEmpty: "Press “Start dictating” and speak normally…",
     listening: "Listening…", connecting: "Connecting…", micDenied: "Could not use the microphone",
@@ -53,10 +83,12 @@ const STRINGS = {
   },
 };
 
-let lang = localStorage.getItem("uiLang") || (navigator.language || "es").slice(0, 2);
+// Inglés por defecto; la elección del usuario se recuerda
+const KEY = "voxlocal.lang";
+let lang = localStorage.getItem(KEY);
 if (!STRINGS[lang]) lang = "en";
 
-export const t = (key) => STRINGS[lang][key] ?? STRINGS.es[key] ?? key;
+export const t = (key) => STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
 export const uiLang = () => lang;
 
 export function applyI18n(root = document) {
@@ -64,11 +96,14 @@ export function applyI18n(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((n) => (n.textContent = t(n.dataset.i18n)));
   root.querySelectorAll("[data-i18n-ph]").forEach((n) => (n.placeholder = t(n.dataset.i18nPh)));
   root.querySelectorAll("[data-i18n-aria]").forEach((n) => n.setAttribute("aria-label", t(n.dataset.i18nAria)));
+  document.title = t("docTitle");
+  root.querySelectorAll(".lang-switch [data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
 }
 
-export function toggleLang() {
-  lang = lang === "es" ? "en" : "es";
-  localStorage.setItem("uiLang", lang);
+export function setLang(next) {
+  if (!STRINGS[next]) return lang;
+  lang = next;
+  localStorage.setItem(KEY, lang);
   applyI18n();
   return lang;
 }

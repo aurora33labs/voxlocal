@@ -41,7 +41,7 @@ export function initLiveMode(cb) {
 function status(msg, error = false) {
   const st = $("#live-status");
   st.textContent = msg;
-  st.style.color = error ? "var(--error)" : "";
+  st.classList.toggle("error", error);
 }
 
 async function start() {
@@ -64,7 +64,7 @@ async function start() {
     ws.binaryType = "arraybuffer";
     s = { stream, ctx, node, ws, pending: [], pendingLen: 0, startedAt: performance.now() };
 
-    ws.onopen = () => ws.send(JSON.stringify({ language: $("#live-language").value, sample_rate: ctx.sampleRate }));
+    ws.onopen = () => ws.send(JSON.stringify({ language: document.querySelector("input[name=live-language]:checked")?.value || "", sample_rate: ctx.sampleRate }));
     ws.onmessage = (m) => onMessage(JSON.parse(m.data));
     ws.onclose = () => { if (s?.ws === ws) cleanup(); };
     ws.onerror = () => status(`${t("error")}: WebSocket`, true);
@@ -174,5 +174,5 @@ function stopAudio() {
 function cleanup() {
   stopAudio();
   s = null;
-  if (!$("#live-status").style.color) status(t("liveHint"));
+  if (!$("#live-status").classList.contains("error")) status(t("liveHint"));
 }

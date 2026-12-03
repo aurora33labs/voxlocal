@@ -10,7 +10,7 @@ let historyItems = [];
 let current = null;
 let view;
 
-export function initFileMode() {
+export function initFileMode(aurora) {
   view = new TranscriptView();
   const drop = $("#drop");
   const input = $("#file-input");
@@ -28,10 +28,34 @@ export function initFileMode() {
   });
   drop.addEventListener("dragover", () => drop.classList.add("over"));
   drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+  drop.addEventListener("keydown", (e) => {
+    if (e.target === drop && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); input.click(); }
+  });
+  // Clic en cualquier parte del escenario abre el selector, salvo en la barra de opciones
+  drop.addEventListener("click", (e) => {
+    if (e.target === input || e.target.closest(".stage-foot")) return;
+    input.click();
+  });
+
+  // La aurora responde: se aviva con el cursor y se enciende al arrastrar un archivo
+  const fx = aurora || { setEnergy() {}, setPointer() {} };
+  const energy = () => fx.setEnergy(document.body.classList.contains("dragging") ? 1.7 : drop.matches(":hover") ? 1.22 : 1);
+  drop.addEventListener("pointermove", (e) => {
+    const r = drop.getBoundingClientRect();
+    fx.setPointer((e.clientX - r.left) / r.width);
+    energy();
+  });
+  drop.addEventListener("pointerleave", () => { fx.setPointer(null); fx.setEnergy(1); });
+  new MutationObserver(energy).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   input.addEventListener("change", () => { handleFiles(input.files); input.value = ""; });
 
-  $("#new-btn").addEventListener("click", showStart);
+  $("#new-btn").addEventListener("click", newTranscription);
+  $("#new-top").addEventListener("click", newTranscription);
+  $("#history-filter").addEventListener("input", applyFilter);
+  $("#history-filter").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.target.value = ""; applyFilter(); e.target.blur(); }
+    if (e.key === "Enter") $("#history li:not(.filtered-out) button")?.click();
+  });
   $("#ws-copy").addEventListener("click", async () => { await copyText(view.text()); toast(t("copied")); });
   $("#ws-cancel").addEventListener("click", () => cancel(current));
   $("#ws-delete").addEventListener("click", onDelete);
@@ -74,7 +98,7 @@ function start(file, focus) {
   if (focus) open(item);
   renderSidebar();
 
-  item.upload = upload(file, { language: $("#language").value, word_timestamps: $("#words").checked }, (frac) => {
+  item.upload = upload(file, { language: document.querySelector("input[name=language]:checked")?.value || "", word_timestamps: $("#words").checked }, (frac) => {
     item.progress = frac;
     item.stage = `${t("uploading")} ${Math.round(frac * 100)}%`;
     update(item);
@@ -243,7 +267,16 @@ function update(item) {
 }
 
 function renderHeader(item) {
-  $("#ws-name").textContent = item.live ? `${t("dictation")} · ${fmtDate(item.created)}` : item.name;
+  const title = $("#ws-name");
+  const ext = !item.live && /\.[a-z0-9]{2,5}$/i.test(item.name) ? item.name.split(".").pop().toUpperCase() : "";
+  const name = item.live ? `${t("dictation")} · ${fmtDate(item.created)}` : prettyName(item.name);
+  if (title.textContent !== name) {
+    title.textContent = name;
+    replay(title); // revelado Bayer cada vez que cambia el título
+  }
+  const kind = item.live ? t("dictation") : item.hasVideo ? t("kindVideo") : t("kindAudio");
+  $("#ws-kind").textContent = [kind, ext, item.language?.toUpperCase()].filter(Boolean).join(" / ");
+  title.title = item.name || "";
   const r = item.result;
   const meta = [];
   if (item.language) meta.push(item.language.toUpperCase());
@@ -257,7 +290,7 @@ function renderHeader(item) {
   const prog = $("#ws-progress");
   prog.hidden = !(busy || item.status === "error" || item.status === "cancelled");
   $("#ws-stage").replaceChildren(...(busy ? [el("span", { className: "spinner" }), " "] : []), item.stage || "");
-  $("#ws-stage").style.color = item.status === "error" ? "var(--error)" : "";
+  $("#ws-stage").classList.toggle("error", item.status === "error");
   $(".bar", prog).classList.toggle("indeterminate", busy && item.indeterminate);
   $("#ws-bar").style.width = `${Math.round((item.progress || 0) * 100)}%`;
   $("#ws-cancel").hidden = !busy;
@@ -275,10 +308,26 @@ function renderHeader(item) {
 
 const sideNodes = new Map();
 
-function sideEntry(item, isHistory) {
+/** "2026_11_17_Mi_video.mp4" → "2026 11 17 Mi video" */
+function prettyName(file) {
+  return (file || "").replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_+/g, " ").replace(/\s+/g, " ").trim() || file;
+}
+
+function replay(node) {
+  node.style.animation = "none";
+  void node.offsetWidth;
+  node.style.animation = "";
+}
+
+function sideEntry(item, isHistory, n) {
   const key = isHistory ? `h:${item.id}` : item.key;
-  const name = isHistory ? (item.source?.startsWith("dictado-") ? `${t("dictation")}` : item.source) : item.name;
-  const btn = el("button", {}, el("span", { className: "h-name", textContent: name }), el("span", { className: "h-meta" }));
+  const raw = isHistory ? item.source : item.name;
+  const name = raw?.startsWith("dictado-") ? t("dictation") : prettyName(raw);
+  const btn = el("button", {},
+    el("span", { className: "h-name", textContent: name }),
+    el("span", { className: "h-meta" }));
+  btn.dataset.initial = (name || "?").trim().charAt(0).toUpperCase();
+  btn.title = btn.title || name;
   const li = el("li", {}, btn);
   li.dataset.key = key;
   btn.addEventListener("click", () => (isHistory ? openHistory(item.id) : open(item)));
@@ -312,18 +361,42 @@ function renderSidebar() {
   const sessionIds = new Set(session.map((s) => s.historyId).filter(Boolean));
   const nodes = [];
   for (const item of session) {
-    const li = sideEntry(item, false);
+    const li = sideEntry(item, false, nodes.length + 1);
     sideNodes.set(item.key, li);
     nodes.push(li);
   }
   for (const h of historyItems) {
-    if (!sessionIds.has(h.id)) nodes.push(sideEntry(h, true));
+    if (!sessionIds.has(h.id)) nodes.push(sideEntry(h, true, nodes.length + 1));
   }
   ul.replaceChildren(...nodes);
   session.forEach(renderSidebarItem);
   const activeKey = current?.key;
   for (const li of nodes) li.classList.toggle("active", li.dataset.key === activeKey);
   $("#history-empty").hidden = nodes.length > 0;
+  $("#history-count").textContent = nodes.length ? String(nodes.length) : "";
+  applyFilter();
+  // "Nuevo" se ve como estado actual cuando ya estás en la pantalla de inicio
+  const onStart = !current && document.body.dataset.mode !== "live";
+  $("#new-btn").classList.toggle("is-current", onStart);
+}
+
+function applyFilter() {
+  const q = $("#history-filter").value.trim().toLowerCase();
+  for (const li of $("#history").children) {
+    li.classList.toggle("filtered-out", !!q && !li.textContent.toLowerCase().includes(q));
+  }
+}
+
+/** Acción primaria del shell: vuelve a la pantalla de soltar archivo, desde cualquier lugar. */
+export function newTranscription() {
+  setMode("file");
+  showStart();
+  $("#drop").focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+export function refreshNewState() {
+  renderSidebar();
 }
 
 function closeSidebar() {

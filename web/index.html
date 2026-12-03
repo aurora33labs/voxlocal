@@ -1,87 +1,164 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VoxLocal · Transcribir video y audio</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233b5bdb'/><path d='M8 13v6M12 10v12M16 7v18M20 11v10M24 14v4' stroke='white' stroke-width='2.4' stroke-linecap='round'/></svg>">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0A13">
+  <title>VoxLocal · Local video &amp; audio transcription</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="fonts/SpaceGrotesk-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Oxygen-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Logo VoxLocal: barras de voz en V sobre un horizonte, con su reflejo (3 colores) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="vl-logo" viewBox="0 0 40 40" stroke="none">
+      <rect width="40" height="40" rx="10" fill="#5B2EF5"/><g fill="#F1F0F7" class="vl-bars"><rect x="5.5" y="8" width="3.4" height="18" rx="1.7"/><rect x="11.9" y="13" width="3.4" height="13" rx="1.7"/><rect x="18.3" y="19" width="3.4" height="7" rx="1.7"/><rect x="24.7" y="13" width="3.4" height="13" rx="1.7"/><rect x="31.1" y="8" width="3.4" height="18" rx="1.7"/></g><circle cx="20" cy="13.2" r="1.9" fill="#A28FFF"/><path d="M4.5 28.8Q20 26.6 35.5 28.8" fill="none" stroke="#F1F0F7" stroke-width="1.4" stroke-linecap="round"/><g fill="#A28FFF" opacity=".75"><rect x="5.5" y="31" width="3.4" height="5" rx="1.7"/><rect x="11.9" y="31" width="3.4" height="3.6" rx="1.7"/><rect x="18.3" y="31" width="3.4" height="2.4" rx="1.2"/><rect x="24.7" y="31" width="3.4" height="3.6" rx="1.7"/><rect x="31.1" y="31" width="3.4" height="5" rx="1.7"/></g>
+    </symbol>
+  </svg>
+
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
   <header class="topbar">
-    <button id="menu-btn" class="icon-btn only-mobile" aria-label="Historial" data-i18n-aria="history">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-    <a class="brand" href="/" aria-label="VoxLocal">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 13v6M12 10v12M16 7v18M20 11v10M24 14v4"/></svg>
-      <span>VoxLocal</span>
-    </a>
-    <nav class="modes" role="tablist">
-      <button role="tab" class="mode active" data-mode="file" aria-selected="true" data-i18n="modeFile">Archivo</button>
-      <button role="tab" class="mode" data-mode="live" aria-selected="false" data-i18n="modeLive">En vivo</button>
+    <div class="topbar-left">
+      <button id="menu-btn" class="icon-btn only-mobile" aria-label="History" data-i18n-aria="history" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
+      </button>
+      <a class="brand" href="/" aria-label="VoxLocal by aurora33">
+        <svg class="logo" aria-hidden="true"><use href="#vl-logo"/></svg>
+        <span class="brand-text">
+          <span class="brand-name">VoxLocal</span>
+          <span class="brand-by mono">by aurora33</span>
+        </span>
+      </a>
+    </div>
+    <nav class="modes" role="tablist" aria-label="Mode">
+      <button role="tab" class="mode active" data-mode="file" aria-selected="true"><span data-i18n="modeFile">File</span></button>
+      <button role="tab" class="mode" data-mode="live" aria-selected="false"><span data-i18n="modeLive">Live</span></button>
     </nav>
     <div class="topbar-right">
-      <span id="model-pill" class="pill" title=""><span class="dot"></span><span id="model-text">…</span></span>
-      <button id="ui-lang" class="icon-btn text" aria-label="Idioma de la interfaz">EN</button>
+      <button id="new-top" class="new-btn compact" type="button" aria-label="New transcription" data-i18n-aria="newLong" title="New transcription (N)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="newShort">New</span>
+      </button>
+      <span id="model-pill" class="pill mono" title=""><span class="dot"></span><span id="model-text">…</span></span>
+      <div class="lang-switch mono" role="group" aria-label="Interface language" data-i18n-aria="uiLanguage">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
     </div>
   </header>
 
   <div class="shell">
-    <!-- historial + trabajos en curso -->
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-head">
-        <h2 data-i18n="history">Historial</h2>
-        <button id="new-btn" class="btn small" data-i18n="new">+ Nuevo</button>
+    <aside id="sidebar" class="sidebar grain" aria-label="History" data-i18n-aria="history">
+      <div class="sidebar-top">
+        <button id="new-btn" class="new-btn" type="button" title="New transcription (N)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="label" data-i18n="newLong">New transcription</span>
+          <kbd class="mono">N</kbd>
+        </button>
+        <div class="history-filter">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="history-filter" type="search" placeholder="Filter history" data-i18n-ph="filterHistory" aria-label="Filter history">
+          <kbd class="mono">/</kbd>
+        </div>
       </div>
-      <ul id="history" class="history" aria-live="polite"></ul>
-      <p id="history-empty" class="muted small-text" data-i18n="historyEmpty">Tus transcripciones aparecerán aquí.</p>
+      <div class="sidebar-section">
+        <h2 data-i18n="history">History</h2>
+        <span id="history-count" class="mono"></span>
+      </div>
+      <ol id="history" class="history"></ol>
+      <p id="history-empty" class="history-empty" data-i18n="historyEmpty">Your transcripts will show up here.</p>
+      <div class="sidebar-foot">
+        <p class="foot-note">
+          <span class="mono" data-i18n="privateShort">Processed on this device</span>
+          <!-- solo en móvil: ahí la barra superior no tiene espacio para la firma -->
+          <a class="by-mobile" href="https://github.com/aurora33labs/voxlocal" target="_blank" rel="noopener">VoxLocal · by <strong>aurora33</strong></a>
+        </p>
+        <button id="collapse-btn" class="icon-btn only-desktop" type="button" aria-label="Collapse sidebar" data-i18n-aria="collapse" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15M15.5 10l-2 2 2 2"/></svg>
+        </button>
+      </div>
     </aside>
     <div id="scrim" class="scrim" hidden></div>
 
-    <main>
+    <main id="main">
       <!-- ===== modo archivo ===== -->
       <section id="mode-file" class="mode-panel active">
         <div id="start" class="start">
-          <label id="drop" class="drop" tabindex="0">
-            <input id="file-input" type="file" multiple accept="audio/*,video/*,.opus,.ogg,.oga,.m4a,.amr,.mkv,.mov" hidden>
-            <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="5"/><path d="M20 19l9 5-9 5z"/></svg>
-            <strong data-i18n="dropTitle">Arrastra un video o audio aquí</strong>
-            <span data-i18n="dropSub">o haz clic para elegir · MP4, MOV, MKV, WebM, MP3, M4A, WAV, notas de WhatsApp…</span>
-            <span class="drop-badge" data-i18n="private">100% local · nada sale de tu computadora</span>
-          </label>
-          <div class="options">
-            <label><span data-i18n="language">Idioma</span>
-              <select id="language">
-                <option value="" data-i18n="auto">Detectar automáticamente</option>
-                <option value="es">Español</option>
-                <option value="en">English</option>
-              </select>
-            </label>
-            <label class="check"><input id="words" type="checkbox"> <span data-i18n="wordTs">Resaltar palabra por palabra</span></label>
+          <div class="fold">
+          <div class="intro">
+            <div>
+              <h1 class="display reveal" data-i18n="heroTitle">From video to text, without leaving your machine.</h1>
+            </div>
+            <p class="lede" data-i18n="heroLede">It starts playing instantly and the transcript writes itself while you listen.</p>
+          </div>
+
+          <!-- escenario: la aurora vive dentro de la zona de soltar y reacciona al arrastrar -->
+          <!-- fuera del escenario: si estuviera dentro, su propio clic volvería a abrir el selector y Chrome lo cancela -->
+          <input id="file-input" type="file" multiple accept="audio/*,video/*,.opus,.ogg,.oga,.m4a,.amr,.mkv,.mov" hidden>
+          <div id="drop" class="stage" tabindex="0" role="button" aria-describedby="drop-formats" data-i18n-aria="dropTitle" aria-label="Drop a video or audio file">
+            <canvas id="aurora" class="aurora" aria-hidden="true"></canvas>
+            <div class="stage-center">
+              <p class="stage-title" data-i18n="dropTitle">Drop a video or audio file</p>
+              <p id="drop-formats" class="mono stage-formats">MP4 · MOV · MKV · WEBM · MP3 · M4A · WAV · OPUS</p>
+              <button type="button" id="choose-btn" class="cta" tabindex="-1"><span data-i18n="choose">Choose file</span> <span aria-hidden="true">↑</span></button>
+            </div>
+            <div class="stage-foot">
+              <div class="field">
+                <span class="field-label mono" data-i18n="spokenIn">Spoken in</span>
+                <div class="seg-control" role="radiogroup" aria-label="Spoken language" data-i18n-aria="spokenIn">
+                  <label><input type="radio" name="language" value="" checked><span data-i18n="autoShort">Auto</span></label>
+                  <label><input type="radio" name="language" value="en"><span>EN</span></label>
+                  <label><input type="radio" name="language" value="es"><span>ES</span></label>
+                </div>
+              </div>
+              <label class="toggle"><input id="words" type="checkbox"><span class="switch" aria-hidden="true"></span><span data-i18n="wordTs">Word-by-word highlight</span></label>
+            </div>
+          </div>
+
+          <ul class="facts">
+            <li>
+              <span class="fact-art fm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="fact-head"><strong data-i18n="fact1t">Private</strong></span>
+              <span class="fact-text" data-i18n="fact1">Nothing leaves your computer.</span>
+            </li>
+            <li>
+              <span class="fact-art stream" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="fact-head"><strong data-i18n="fact2t">Streaming</strong></span>
+              <span class="fact-text" data-i18n="fact2">The first words arrive within a second.</span>
+            </li>
+            <li>
+              <span class="fact-art files" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="fact-head"><strong data-i18n="fact3t">Ready to edit</strong></span>
+              <span class="fact-text" data-i18n="fact3">SRT, VTT, TXT, Markdown and JSON.</span>
+            </li>
+          </ul>
           </div>
         </div>
 
         <article id="workspace" class="workspace" hidden>
           <div class="ws-head">
             <div class="ws-title">
-              <h1 id="ws-name"></h1>
-              <p id="ws-meta" class="muted"></p>
+              <p class="eyebrow mono" id="ws-kind"></p>
+              <h1 id="ws-name" class="reveal"></h1>
+              <p id="ws-meta" class="mono meta"></p>
             </div>
             <div class="ws-actions">
-              <button id="ws-copy" class="btn small" data-i18n="copy">Copiar</button>
+              <button id="ws-copy" class="btn" data-i18n="copy">Copy</button>
               <div class="dropdown">
-                <button id="ws-export-btn" class="btn small" aria-haspopup="true" aria-expanded="false" data-i18n="export">Exportar ▾</button>
-                <div id="ws-export" class="menu" role="menu" hidden></div>
+                <button id="ws-export-btn" class="cta small" aria-haspopup="true" aria-expanded="false"><span data-i18n="exportShort">Export</span> <span aria-hidden="true">↓</span></button>
+                <div id="ws-export" class="menu grain-mid" role="menu" hidden></div>
               </div>
-              <button id="ws-delete" class="btn small ghost danger" data-i18n="delete" hidden>Eliminar</button>
+              <button id="ws-delete" class="btn ghost danger" data-i18n="delete" hidden>Delete</button>
             </div>
           </div>
 
           <div id="ws-progress" class="progress" hidden>
             <div class="bar"><span id="ws-bar"></span></div>
             <div class="progress-row">
-              <span id="ws-stage" class="muted" role="status"></span>
-              <button id="ws-cancel" class="btn small ghost" data-i18n="cancel">Cancelar</button>
+              <span id="ws-stage" class="mono" role="status"></span>
+              <button id="ws-cancel" class="btn small ghost" data-i18n="cancel">Cancel</button>
             </div>
           </div>
 
@@ -90,19 +167,19 @@
               <div id="player" class="player"></div>
               <label id="attach" class="attach" hidden>
                 <input id="attach-input" type="file" accept="audio/*,video/*" hidden>
-                <span data-i18n="attach">Vincula el archivo original para reproducirlo junto al texto</span>
+                <span class="mono">+</span> <span data-i18n="attach">Attach the original file to play it alongside the text</span>
               </label>
             </div>
-            <div class="text-col">
+            <div class="text-col grain">
               <div class="tx-tools">
                 <div class="search">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-                  <input id="search" type="search" placeholder="Buscar en la transcripción" data-i18n-ph="search">
-                  <span id="search-count" class="muted"></span>
+                  <input id="search" type="search" placeholder="Search the transcript" data-i18n-ph="search" aria-label="Search">
+                  <span id="search-count" class="mono"></span>
                 </div>
-                <label class="check small-text"><input id="follow" type="checkbox" checked> <span data-i18n="follow">Seguir reproducción</span></label>
+                <label class="toggle small"><input id="follow" type="checkbox" checked><span class="switch" aria-hidden="true"></span><span data-i18n="follow">Follow</span></label>
               </div>
-              <div id="segments" class="segments" tabindex="0"></div>
+              <div id="segments" class="segments" tabindex="0" aria-label="Transcript"></div>
             </div>
           </div>
         </article>
@@ -110,35 +187,39 @@
 
       <!-- ===== modo en vivo ===== -->
       <section id="mode-live" class="mode-panel">
+        <div class="live-head">
+          <p class="eyebrow mono"><span data-i18n="liveEyebrow">Dictation</span> <span class="sep">/</span> <span id="live-timer">0:00</span></p>
+          <h1 class="display small reveal" data-i18n="liveTitle">Speak. The text appears as you say it.</h1>
+        </div>
         <div class="live-bar">
-          <button id="mic-btn" class="mic-btn" aria-pressed="false">
+          <button id="mic-btn" class="cta mic-btn" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
-            <span id="mic-label" data-i18n="micStart">Empezar a dictar</span>
+            <span id="mic-label" data-i18n="micStart">Start dictating</span>
           </button>
           <div class="meter" aria-hidden="true"><span id="mic-level"></span></div>
-          <span id="live-timer" class="timer">0:00</span>
-          <label><span data-i18n="language">Idioma</span>
-            <select id="live-language">
-              <option value="" data-i18n="auto">Detectar automáticamente</option>
-              <option value="es">Español</option>
-              <option value="en">English</option>
-            </select>
-          </label>
+          <div class="field">
+            <span class="field-label mono" data-i18n="spokenIn">Spoken in</span>
+            <div class="seg-control" role="radiogroup" aria-label="Spoken language" data-i18n-aria="spokenIn">
+              <label><input type="radio" name="live-language" value="" checked><span data-i18n="autoShort">Auto</span></label>
+              <label><input type="radio" name="live-language" value="en"><span>EN</span></label>
+              <label><input type="radio" name="live-language" value="es"><span>ES</span></label>
+            </div>
+          </div>
         </div>
-        <p id="live-status" class="muted" role="status" data-i18n="liveHint">El texto aparece mientras hablas. Una pausa larga empieza un párrafo nuevo; puedes editar el texto.</p>
-        <div class="card live-card">
+        <p id="live-status" class="status" role="status" data-i18n="liveHint">A long pause starts a new paragraph. You can edit the text.</p>
+        <div class="live-card grain">
           <div id="live-text" class="live-text" aria-live="polite"></div>
           <div class="live-actions">
-            <button id="live-copy" class="btn small" data-i18n="copy">Copiar</button>
-            <button id="live-clear" class="btn small ghost" data-i18n="clear">Limpiar</button>
-            <a id="live-saved" class="btn small ghost" hidden data-i18n="openSaved">Ver en historial</a>
+            <button id="live-copy" class="btn small" data-i18n="copy">Copy</button>
+            <button id="live-clear" class="btn small ghost" data-i18n="clear">Clear</button>
+            <a id="live-saved" class="btn small ghost" hidden data-i18n="openSaved">Open in history</a>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="toast" class="toast mono" role="status" hidden></div>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

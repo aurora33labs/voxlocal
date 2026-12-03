@@ -97,3 +97,5 @@ App nativa (ventana propia en vez del navegador): ver [docs/NATIVE.md](docs/NATI
 [GNU AGPL-3.0](LICENSE) © Aurora33 Labs.
 
 Puedes usar, estudiar, modificar y compartir VoxLocal libremente. Si distribuyes una versión modificada **o la ofreces como servicio a través de una red** (por ejemplo, una web de transcripción), estás obligado a publicar su código fuente completo bajo la misma licencia AGPL-3.0. Esto impide que terceros la conviertan en un producto cerrado.
+
+Las fuentes incluidas en `web/fonts/` (Space Grotesk, Oxygen y Oxygen Mono) se distribuyen bajo la [SIL Open Font License 1.1](web/fonts/); sus licencias acompañan a los archivos.
